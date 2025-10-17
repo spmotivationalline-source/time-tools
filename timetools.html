@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Tools</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <style>
+        body {
+            touch-action: manipulation; /* Disable double-tap zoom on mobile */
+        }
+        /* Custom styles for better number input appearance */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+            text-align: center;
+            background-color: #1f2937; /* bg-gray-800 */
+            border: 1px solid #4b5563; /* border-gray-600 */
+            color: white;
+            border-radius: 0.5rem; /* rounded-lg */
+        }
+        .time-display {
+            text-shadow: 0 0 20px rgba(239, 68, 68, 0.7);
+        }
+    </style>
+</head>
+<body class="bg-black text-white h-screen flex flex-col justify-center items-center overflow-hidden font-sans">
+    
+    <!-- Start Screen -->
+    <div id="start-view" class="flex flex-col items-center justify-center text-center p-4 h-full w-full cursor-pointer bg-black z-20">
+        <h1 class="text-5xl md:text-7xl font-bold mb-4">Time Tools</h1>
+        <p class="text-2xl text-gray-400 animate-pulse">Click anywhere to start</p>
+    </div>
+
+    <!-- Sound Control Icon -->
+    <div id="sound-control" class="hidden absolute top-4 right-4 sm:top-6 sm:right-6 cursor-pointer z-10">
+        <svg id="sound-on-icon" onclick="toggleMute()" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        <svg id="sound-off-icon" onclick="toggleMute()" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white hidden"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+    </div>
+
+    <!-- Home Screen -->
+    <div id="home-view" class="hidden flex-col items-center justify-center text-center p-4">
+        <h1 class="text-5xl md:text-7xl font-bold mb-12">Time Tools</h1>
+        <div class="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-10 w-full max-w-5xl">
+            <button onclick="playUnifiedSound(); showView('clock-view')" class="bg-gray-900 border-2 border-red-500 hover:bg-red-500 hover:text-black transition-all duration-300 text-2xl font-semibold rounded-full shadow-lg shadow-red-500/20 w-40 h-40 md:w-48 md:h-48 flex items-center justify-center">Clock</button>
+            <button onclick="playUnifiedSound(); showView('stopwatch-view')" class="bg-gray-900 border-2 border-red-500 hover:bg-red-500 hover:text-black transition-all duration-300 text-2xl font-semibold rounded-full shadow-lg shadow-red-500/20 w-40 h-40 md:w-48 md:h-48 flex items-center justify-center">Stopwatch</button>
+            <button onclick="playUnifiedSound(); showView('timer-view')" class="bg-gray-900 border-2 border-red-500 hover:bg-red-500 hover:text-black transition-all duration-300 text-2xl font-semibold rounded-full shadow-lg shadow-red-500/20 w-40 h-40 md:w-48 md:h-48 flex items-center justify-center">Timer</button>
+        </div>
+    </div>
+
+    <!-- Clock View -->
+    <div id="clock-view" class="hidden h-full w-full flex-col items-center justify-center p-4">
+        <div class="time-display text-red-500 font-bold text-6xl sm:text-8xl md:text-9xl lg:text-[12rem] tracking-widest">
+            <span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span>
+        </div>
+        <button onclick="playUnifiedSound(); showView('home-view')" class="mt-12 bg-gray-800 hover:bg-gray-700 text-xl py-3 px-8 rounded-lg">Back</button>
+    </div>
+
+    <!-- Stopwatch View -->
+    <div id="stopwatch-view" class="hidden h-full w-full flex-col items-center justify-center p-4">
+         <div class="time-display text-red-500 font-bold text-5xl sm:text-7xl md:text-8xl lg:text-[10rem] tracking-tighter">
+            <span id="sw-minutes">00</span>:<span id="sw-seconds">00</span>:<span id="sw-milliseconds">00</span>
+        </div>
+        <div class="flex space-x-4 mt-8">
+            <button id="sw-start-btn" onclick="playUnifiedSound(); startStopwatch()" class="bg-green-600 hover:bg-green-500 text-2xl py-3 px-8 rounded-lg w-32">Start</button>
+            <button id="sw-stop-btn" onclick="playUnifiedSound(); stopStopwatch()" class="bg-red-600 hover:bg-red-500 text-2xl py-3 px-8 rounded-lg w-32 hidden">Stop</button>
+            <button onclick="playUnifiedSound(); resetStopwatch()" class="bg-gray-600 hover:bg-gray-500 text-2xl py-3 px-8 rounded-lg w-32">Reset</button>
+        </div>
+         <button onclick="playUnifiedSound(); showView('home-view')" class="mt-8 bg-gray-800 hover:bg-gray-700 text-xl py-3 px-8 rounded-lg">Back</button>
+    </div>
+
+    <!-- Timer View -->
+    <div id="timer-view" class="hidden h-full w-full flex-col items-center justify-center p-4">
+        <!-- Timer Display -->
+        <div id="timer-display" class="time-display text-red-500 font-bold text-6xl sm:text-8xl md:text-9xl lg:text-[12rem] tracking-widest">
+            <span id="t-hours">00</span>:<span id="t-minutes">00</span>:<span id="t-seconds">00</span>
+        </div>
+
+        <!-- Timer Input -->
+        <div id="timer-input" class="flex items-center space-x-2 md:space-x-4 mt-8">
+            <input type="number" id="h-input" placeholder="HH" min="0" max="99" class="w-20 md:w-28 text-3xl md:text-4xl p-3">
+            <span class="text-3xl md:text-4xl">:</span>
+            <input type="number" id="m-input" placeholder="MM" min="0" max="59" class="w-20 md:w-28 text-3xl md:text-4xl p-3">
+            <span class="text-3xl md:text-4xl">:</span>
+            <input type="number" id="s-input" placeholder="SS" min="0" max="59" class="w-20 md:w-28 text-3xl md:text-4xl p-3">
+        </div>
+
+        <!-- Timer Controls -->
+        <div class="flex space-x-4 mt-8">
+            <button id="t-start-btn" onclick="playUnifiedSound(); startTimer()" class="bg-green-600 hover:bg-green-500 text-2xl py-3 px-8 rounded-lg w-32">Start</button>
+            <button id="t-stop-btn" onclick="playUnifiedSound(); stopTimer()" class="bg-red-600 hover:bg-red-500 text-2xl py-3 px-8 rounded-lg w-32 hidden">Stop</button>
+            <button id="t-reset-btn" onclick="playUnifiedSound(); resetTimer()" class="bg-gray-600 hover:bg-gray-500 text-2xl py-3 px-8 rounded-lg w-32">Reset</button>
+        </div>
+        <button onclick="playUnifiedSound(); showView('home-view')" class="mt-8 bg-gray-800 hover:bg-gray-700 text-xl py-3 px-8 rounded-lg">Back</button>
+    </div>
+
+
+    <script>
+        // --- Global Elements ---
+        const startView = document.getElementById('start-view');
+        const soundControlDiv = document.getElementById('sound-control');
+        const soundOnIcon = document.getElementById('sound-on-icon');
+        const soundOffIcon = document.getElementById('sound-off-icon');
+
+        // --- Global State ---
+        let currentView = 'home-view';
+        let clockInterval;
+        let stopwatchInterval;
+        let secondTickInterval;
+        let timerInterval;
+        let isMuted = false;
+
+        let swState = { startTime: 0, elapsedTime: 0, isRunning: false };
+        let timerState = { totalSeconds: 0, remainingSeconds: 0, isRunning: false };
+        
+        // --- Sound Synthesis (Tone.js) ---
+        let unifiedSynth, alarmSynth;
+        let isAudioReady = false;
+
+        async function setupAudio() {
+            if (isAudioReady) return;
+            // Tone.start() must be called in response to a user gesture.
+            await Tone.start();
+            
+            // A single, pleasant sound for clicks, ticks, and warnings
+            unifiedSynth = new Tone.PluckSynth({
+                attackNoise: 0.8,
+                dampening: 4000,
+                resonance: 0.9,
+            }).toDestination();
+            
+            // Sound for timer finish
+            alarmSynth = new Tone.MembraneSynth({
+                pitchDecay: 0.05,
+                octaves: 10,
+                oscillator: { type: 'sine' },
+                envelope: { attack: 0.001, decay: 0.4, sustain: 0.01, release: 1.4, attackCurve: 'exponential' }
+            }).toDestination();
+
+            isAudioReady = true;
+            console.log("Audio context is ready.");
+        }
+        
+        startView.addEventListener('click', async () => {
+            await setupAudio();
+            showView('home-view');
+        }, { once: true }); // Use 'once' so this listener is removed after the first click.
+
+
+        // --- Sound Controls ---
+        function playUnifiedSound(isWarning = false) {
+            if (!isAudioReady) return; // Don't play sound if audio isn't initialized
+            
+            // The non-mutable warning sound ignores the main mute switch
+            if (isWarning) {
+                unifiedSynth.triggerAttackRelease("G4", "8n", Tone.now());
+                return;
+            }
+
+            // All other sounds respect the mute switch
+            if (!isMuted) {
+                unifiedSynth.triggerAttackRelease("C4", "8n", Tone.now());
+            }
+        }
+
+        function toggleMute() {
+            if (!isAudioReady) return;
+            if (!isMuted) {
+                playUnifiedSound(); // Play sound on mute action
+            }
+            isMuted = !isMuted;
+            if (isMuted) {
+                soundOnIcon.classList.add('hidden');
+                soundOffIcon.classList.remove('hidden');
+            } else {
+                soundOnIcon.classList.remove('hidden');
+                soundOffIcon.classList.add('hidden');
+                playUnifiedSound(); // Play sound on unmute action
+            }
+        }
+
+
+        // --- View Management ---
+        const views = ['start-view', 'home-view', 'clock-view', 'stopwatch-view', 'timer-view'];
+        
+        function showView(viewId) {
+            // Stop any running intervals when switching views
+            if (clockInterval) clearInterval(clockInterval);
+            if (stopwatchInterval) clearInterval(stopwatchInterval);
+            if (secondTickInterval) clearInterval(secondTickInterval);
+            if (timerInterval) clearInterval(timerInterval);
+
+            soundControlDiv.classList.toggle('hidden', viewId === 'home-view' || viewId === 'clock-view' || viewId === 'start-view');
+
+            views.forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            });
+
+            const viewElement = document.getElementById(viewId);
+            viewElement.classList.remove('hidden');
+            viewElement.classList.add('flex');
+            
+            currentView = viewId;
+
+            if (viewId === 'clock-view') {
+                updateClock();
+                clockInterval = setInterval(updateClock, 1000);
+            } else if (viewId === 'home-view') {
+                if(swState.isRunning) stopStopwatch();
+                if(timerState.isRunning) stopTimer();
+            }
+        }
+
+        // --- Clock Logic ---
+        const hoursEl = document.getElementById('hours');
+        const minutesEl = document.getElementById('minutes');
+        const secondsEl = document.getElementById('seconds');
+
+        function updateClock() {
+            const now = new Date();
+            hoursEl.textContent = String(now.getHours()).padStart(2, '0');
+            minutesEl.textContent = String(now.getMinutes()).padStart(2, '0');
+            secondsEl.textContent = String(now.getSeconds()).padStart(2, '0');
+        }
+
+        // --- Stopwatch Logic ---
+        const swMinutesEl = document.getElementById('sw-minutes');
+        const swSecondsEl = document.getElementById('sw-seconds');
+        const swMillisecondsEl = document.getElementById('sw-milliseconds');
+        const swStartBtn = document.getElementById('sw-start-btn');
+        const swStopBtn = document.getElementById('sw-stop-btn');
+
+        function startStopwatch() {
+            if (swState.isRunning) return;
+            swState.isRunning = true;
+            swState.startTime = Date.now() - swState.elapsedTime;
+            stopwatchInterval = setInterval(updateStopwatch, 10);
+            
+            secondTickInterval = setInterval(() => {
+                if (swState.isRunning) playUnifiedSound();
+            }, 1000);
+
+            swStartBtn.classList.add('hidden');
+            swStopBtn.classList.remove('hidden');
+        }
+
+        function stopStopwatch() {
+            if (!swState.isRunning) return;
+            swState.isRunning = false;
+            clearInterval(stopwatchInterval);
+            clearInterval(secondTickInterval);
+            swState.elapsedTime = Date.now() - swState.startTime;
+            swStartBtn.classList.remove('hidden');
+            swStopBtn.classList.add('hidden');
+        }
+
+        function resetStopwatch() {
+            stopStopwatch();
+            swState.elapsedTime = 0;
+            updateStopwatchDisplay(0);
+        }
+
+
+
+        function updateStopwatch() {
+            swState.elapsedTime = Date.now() - swState.startTime;
+            updateStopwatchDisplay(swState.elapsedTime);
+        }
+
+        function updateStopwatchDisplay(time) {
+            const minutes = Math.floor(time / 60000);
+            const seconds = Math.floor((time % 60000) / 1000);
+            const milliseconds = Math.floor((time % 1000) / 10);
+
+            swMinutesEl.textContent = String(minutes).padStart(2, '0');
+            swSecondsEl.textContent = String(seconds).padStart(2, '0');
+            swMillisecondsEl.textContent = String(milliseconds).padStart(2, '0');
+        }
+
+
+        // --- Timer Logic ---
+        const tHoursEl = document.getElementById('t-hours');
+        const tMinutesEl = document.getElementById('t-minutes');
+        const tSecondsEl = document.getElementById('t-seconds');
+        const hInput = document.getElementById('h-input');
+        const mInput = document.getElementById('m-input');
+        const sInput = document.getElementById('s-input');
+        const tStartBtn = document.getElementById('t-start-btn');
+        const tStopBtn = document.getElementById('t-stop-btn');
+        const timerInputDiv = document.getElementById('timer-input');
+        
+        function startTimer() {
+            if (timerState.isRunning) return;
+
+            if (timerState.remainingSeconds <= 0) {
+                 const hours = parseInt(hInput.value) || 0;
+                 const minutes = parseInt(mInput.value) || 0;
+                 const seconds = parseInt(sInput.value) || 0;
+                 timerState.totalSeconds = (hours * 3600) + (minutes * 60) + seconds;
+                 timerState.remainingSeconds = timerState.totalSeconds;
+            }
+
+            if (timerState.remainingSeconds <= 0) return;
+
+            timerState.isRunning = true;
+            timerInterval = setInterval(updateTimer, 1000);
+            
+            tStartBtn.classList.add('hidden');
+            tStopBtn.classList.remove('hidden');
+            timerInputDiv.classList.add('hidden');
+        }
+
+        function stopTimer() {
+            if (!timerState.isRunning) return;
+            timerState.isRunning = false;
+            clearInterval(timerInterval);
+            
+            tStartBtn.classList.remove('hidden');
+            tStopBtn.classList.add('hidden');
+        }
+
+        function resetTimer() {
+            stopTimer();
+            timerState.remainingSeconds = 0;
+            timerState.totalSeconds = 0;
+            hInput.value = '';
+            mInput.value = '';
+            sInput.value = '';
+            updateTimerDisplay(0);
+            timerInputDiv.classList.remove('hidden');
+        }
+
+        function updateTimer() {
+            if (timerState.remainingSeconds > 0) {
+                timerState.remainingSeconds--;
+                updateTimerDisplay(timerState.remainingSeconds);
+                
+                if (timerState.remainingSeconds >= 5) {
+                    playUnifiedSound(); // Play MUTABLE tick sound
+                } else {
+                    playUnifiedSound(true); // Play NON-MUTABLE warning tick sound
+                }
+
+            } else {
+                // Timer finished - NON-MUTABLE alarm
+                stopTimer();
+                if(isAudioReady) alarmSynth.triggerAttack("C2", Tone.now());
+                
+                document.body.classList.add('bg-red-500');
+                setTimeout(() => {
+                    document.body.classList.remove('bg-red-500');
+                    resetTimer();
+                }, 1000);
+            }
+        }
+        
+        function updateTimerDisplay(totalSeconds) {
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            tHoursEl.textContent = String(hours).padStart(2, '0');
+            tMinutesEl.textContent = String(minutes).padStart(2, '0');
+            tSecondsEl.textContent = String(seconds).padStart(2, '0');
+        }
+
+    </script>
+</body>
+</html>
+
